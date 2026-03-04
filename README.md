@@ -1,6 +1,6 @@
 # Assignment 5: Type Inference and Constraint Solving (210 points)
 
-In [Assignment 4](https://github.com/UCSC-CSE-114A/04-nano/wiki/README), you wrote an *interpreter* for the Nano programming language, which resembles a (very, very small) cousin of Haskell. This interpreter lets you *execute* Nano programs and see what their results are.
+In [Assignment 4](../../04-nano/wiki/README), you wrote an *interpreter* for the Nano programming language, which resembles a (very, very small) cousin of Haskell. This interpreter lets you *execute* Nano programs and see what their results are.
 
 However, some Nano programs don't really make sense: for example, what should a program like `3 && True`, or `(\x -> x) && False`, or `3 + head` mean? Should these programs even *have* a meaning? In fact, our Nano interpreter will throw an error for them. Wouldn't it be great if we could tell if a Nano program was going to fail *before* we ran it?
 
@@ -16,38 +16,28 @@ As a bonus, your checker is designed in such a way that it can support *type pol
 
 **This assignment may be done either individually, or as a team of two.**
 
-If you choose to work as a team of two, **both teammates will be expected to be able to understand and explain all of the submitted code**. So you need to work on all the problems collaboratively (e.g., Alice and Bob pair program on all problems), rather than splitting it up (e.g., Alice does problem 1, Bob does problem 2, ...). As a result, working on a team may actually be harder than working alone (e.g., if your teammate isn't great at communication and collaboration). We recommend working alone unless you have already identified a teammate who you know well and are confident that you can communicate and collaborate with well.
+If you choose to work as a team of two, **both teammates will be expected to be able to understand and explain all of the submitted code**.  You need to work on all the problems collaboratively — pair programming on all problems — rather than splitting up the problems and working independently. As a result, working as a team may actually be harder than working alone, since it depends on both of your communication and collaboration skills.
+
+We recommend working alone unless you have already identified a teammate who you know well and are confident that you can communicate and collaborate with well.
 
 When you accept the assignment on GitHub Classroom, you'll be asked to create a team or join an existing team.
+- If you want to work individually, just create a new team for yourself (and name your team however you like).
+- If you want to work together with another student, then decide which person will create the team, and then have the other person join the newly created team. Both of you will need to accept the assignment on GitHub Classroom, but the first person will create the team and the second person will join the team.  The team will then work together in a single repository.  **Do not join someone's team without getting their permission first!**
 
-* If you want to work individually, just create a new team for yourself (and name your team however you like).
-* If you want to work together with another student, then decide which person will create the team, and then have the other person join the newly created team.  Both of you will need to accept the assignment on GitHub Classroom, but the first person will create the team and the second person will join the team.  The team will then work together in a single repository. **Do not join someone's team without getting their permission first!**
+Even if you work on a team, **each teammate still needs to individually submit the assignment to the autograder**. You will each individually receive a grade this way.
 
-Even if you work on a team, **each teammate still needs to individually submit the assignment to the autograder** and will individually receive a grade.
-
-When you are ready to submit your solutions to the autograder, follow these instructions step-by-step:
+When you are ready to submit your assignment to the autograder, follow these instructions step-by-step:
 
 1. You **must** create a file `INTEGRITY.md` at the top level of your assignment repository in which you give credit to all sources you used while working on the assignment. Thorough citation is the way to avoid running afoul of accusations of misconduct.
-    - **If you work as a team, then your team's INTEGRITY.md file should include the names of both teammates, and should explain how you collaborated on all the assignment problems.**
+    - **If you work as a team, then your team's `INTEGRITY.md` file should include the names of both teammates, and should explain how you collaborated on all the assignment problems.**
     - So that you have an idea of the level of detail that is expected, there is an [example `INTEGRITY.md` file](https://ucsc-cse-114a.github.io/spring25/static_files/INTEGRITY.example.md) that you can reference.
     - If you didn't reference any external sources, just say so in `INTEGRITY.md`.
-2. Commit your changes and push your Git repository. (You should be doing this incrementally as you work on the assignment anyway.)
-3. Submit your solutions using the autograder client:
-    ```shell
-    python3 -m autograder.run.submit \
-        INTEGRITY.md \
-        src/Language/Nano/TypeCheck.hs \
-        --user <email> \
-        --pass <password> \
-        --course <course>
-    ```
-    where `<email>` is your UCSC email address, `<password>` is your autograder password, and `<course>` is an identifier specific to this course and section, which you can find on the Canvas assignment description for this assignment.
+2. Commit and push your changes to your private repository on the CSE114A GitHub organization. You should be doing this incrementally as you work on the assignment anyway.
+3. Submit your solutions to the "Assignment 5: Type Inference and Constraint Solving" assignment on Gradescope.
 
-Running the `autograder.run.submit` command will submit your code to the autograder for evaluation and print out the results. Have patience -- it might take a minute or two to see output from the autograder. You can submit as many times as you like before the deadline, and only the last submission will be counted.
+You can submit as many times as you like before the deadline, and only the last submission will be counted.
 
-The autograder client has other commands that you can use to interact with the autograder. In particular, you can run `python3 -m autograder.run.peek` to see the results of your last submission, and `python3 -m autograder.run.history` to see the results of all your submissions. Refer to the [autograder client documentation](https://github.com/edulinq/autograder-py/blob/main/README.md#commands-for-students) for more information.
-
-If you cannot get your implementation of a function to compile by the time you submit your solutions, leave the broken function defined as `error ...`, with your partial solution enclosed below as a comment. Since all of your solutions are are compiled together, a compile-time error with one solution would prevent **all** of them from being graded!
+If you cannot get your implementation of a function to compile by the time you submit your solutions, leave the broken function defined as `error ...`, with your partial solution enclosed below as a comment. Since all of your solutions are compiled together, a compile-time error with one solution would prevent **all** of them from being graded!
 
 ## Solving the Problems
 
@@ -68,7 +58,7 @@ Most problems require relatively little code ranging from 2 to 10 lines. Some fu
 
 ## Checking your Solutions
 
-As you complete each problem, you should run `stack test` to check for various possible issues with your solution. If any tests fail, you will not get full credit. Conversely, you should assume that the autograder may run some additional tests that are not included with the assignment; so having a clean `stack test` does not necessarily mean that your assignment will get full points. You should only trust the numbers reported by the autograder when you [submit your assignment](https://github.com/UCSC-CSE-114A/05-nano/wiki/README/_edit#submission-instructions).
+As you complete each problem, you should run `stack test` to check for various possible issues with your solution. If any tests fail, you will not get full credit. Conversely, you should assume that the autograder may run some additional tests that are not included with the assignment; so having a clean `stack test` does not necessarily mean that your assignment will get full points. You should only trust the numbers reported by the autograder when you [submit your assignment](#submission-instructions).
 
 When you run `stack test`, the end of the output should include the lines
 

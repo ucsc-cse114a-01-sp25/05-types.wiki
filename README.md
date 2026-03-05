@@ -363,12 +363,12 @@ ghci> extendSubst [("a", list "b")] "b" TBool
 
 Your implementation of `extendSubst` should call `apply` twice.
 
-You may assume that the substitution being added does not create any loops — for example `extendSubst [("a", list "b")] "b" (TInt -> "a")` is not valid, since the fully expanded mapping for `b` would be `TInt -> list (TInt -> list (TInt ...))`. In particular, each existing substitution for type variables occurring in the new mapping's type has a type that does *not* contain the new mapping's type variable.
+You may assume that the substitution being added does not create any loops — for example `extendSubst [("a", list "b")] "b" (TInt -> "a")` is not valid, since the fully expanded mapping for `b` would be `TInt -> list (TInt -> list (TInt ...))`. In particular, each existing substitution for free type variables occurring in the new mapping's type has a type that does *not* contain a free occurrence of the new mapping's type variable.
 </details>
 
 ## Part 2: Unification (50 points)
 
-*Unification* is a crucial part of type inference.  Unification means coming up with a *substitution* that makes two types the "same".
+*Unification* is a crucial part of type inference.  Unification means coming up with a *substitution* that makes two types be the "same".
 
 For instance, consider the types `a -> Int` and `Bool -> b`.  To make these types the same, the type variable `a` should be replaced with `Bool`, and the type variable `b` should be replaced with `Int`.  Therefore, the substitution `[(a, Bool), (b, Int)]` is a *unifier* for these two type.
 

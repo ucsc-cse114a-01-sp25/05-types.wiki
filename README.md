@@ -362,6 +362,8 @@ ghci> extendSubst [("a", list "b")] "b" TBool
   <summary>Hint</summary>
 
 Your implementation of `extendSubst` should call `apply` twice.
+
+You may assume that the substitution being added does not create any loops — for example `extendSubst [("a", list "b")] "b" (TInt -> "a")` is not valid, since the fully expanded mapping for `b` would be `TInt -> list (TInt -> list (TInt ...))`. In particular, each existing substitution for type variables occurring in the new mapping's type has a type that does *not* contain the new mapping's type variable.
 </details>
 
 ## Part 2: Unification (50 points)

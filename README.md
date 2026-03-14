@@ -368,9 +368,9 @@ You may assume that the substitution being added does not create any loops — f
 
 ## Part 2: Unification (50 points)
 
-*Unification* is a crucial part of type inference.  Unification means coming up with a *substitution* that makes two types be the "same".
+*Unification* is a crucial part of type inference.  Unification means coming up with a *substitution* for metavariables that makes two types be the "same". For example, the types `?a -> Int` and `Bool -> ?b` become the same by substituting `?a := Bool` and `?b := Int`.
 
-For instance, consider the types `a -> Int` and `Bool -> b`.  To make these types the same, the type variable `a` should be replaced with `Bool`, and the type variable `b` should be replaced with `Int`.  Therefore, the substitution `[(a, Bool), (b, Int)]` is a *unifier* for these two type.
+For simplicity, we will use type variables themselves as metavariables. For instance, to make the types `a -> Int` and `Bool -> b` the same, the type variable `a` must be replaced with `Bool`, and the type variable `b` must be replaced with `Int`.  Therefore, the substitution `[(a, Bool), (b, Int)]` is a *unifier* for these two type.
 
 Of course, some types can't be unified.  For example, there is no substitution that is a unifier for the types `Int` and `Bool`.  More interestingly, there is no substitution that is a unifier for the types `a` and `[a]`.  Therefore, some attempts at unification will *fail*.
 
@@ -539,6 +539,33 @@ Int
 
 There are six cases of `infer` that you'll need to implement: `EInt`, `EBool`, `EVar`, `ELam`, `EApp`, and `ELet`.
 
+These are the typing rules that suffice to pass the test cases. In rules like the one for `EApp`, you do not need to `case` match on the inferred type. Instead, you can create a fresh type variable for `t1` and unify the inferred type of `f` with `t1 -> t2`.
+```
+-------------------
+G |- EInt n :: TInt
+
+---------------------
+G |- EBool b :: TBool
+
+(x,t) in G
+----------------
+G |- EVar x :: t
+
+(x,t1):G |- e :: t2
+--------------------------
+G |- ELam x e :: t1 :=> t2
+
+G |- e1 :: t1 -> t2   G |- e2 :: t1
+-----------------------------------
+G |- EApp e1 e2 :: t2
+
+G |- e1 :: t1     (x,t1):G |- e2 :: t2
+--------------------------------------
+G |- ELet x e1 e2 :: t2
+```
+</details>
+<details>
+  <summary>Hint</summary>
 * `EInt` and `EBool` should be easy.
 * `EVar` will require you to look up the type of a variable in the type environment, using `lookupVarType`.  The only tricky thing to deal with here is that a `TypeEnv` contains `Poly` types, and you just want a `Type`.  To pass test cases like those shown above (and all of the other test cases for 3(a)), you can write a simple helper function that takes a `Poly` and returns a `Type`.  In the `Mono` case, this function should return the inner value of type `Type`, and in the `Forall` case, you could throw an error or leave it as `undefined` for now.  (You'll need to revisit this decision when implementing part 3(b) and beyond, but for this part of the assignment, it's fine.)
 * For the `(ELam x body)` case, remember what the typing rule for lambda expressions looks like.  Your result type will be something of the shape `t1 :=> t2`.  You'll need to:
@@ -632,11 +659,17 @@ Modify your implementation of `infer` to support recursive function definitions.
 <details>
   <summary>Hint</summary>
 
-  Recall how we supported recursion for `let`-expressions in Assignment 4. In the expression `let x = e1 in e2`, we evaluated `e1` in an environment that contained a binding for `x`.
+Recall how we supported recursion for `let`-expressions in Assignment 4. In the expression `let x = e1 in e2`, we evaluated `e1` in an environment that contained a binding for `x`.
 
-  You'll need to do something similar for type inference. In the `ELet x e1 e2` case, inferring the type of `e1` needs to be done in a type environment extended with a binding for `x`.
+You'll need to do something similar for type inference. In the `ELet x e1 e2` case, inferring the type of `e1` needs to be done in a type environment extended with a binding for `x`.
 
-  In part 3(a), you already extended the type environment in such a way when inferring the type for `e2`. What needs to change is that this environment is used *also* when inferring the type of `e1`, to support the case when `x` occurs in `e1`.
+```
+(x,t1):G |- e1 :: t1     (x,t1):G |- e2 :: t2
+---------------------------------------------
+G |- ELet x e1 e2 :: t2
+```
+
+In part 3(a), you already extended the type environment in such a way when inferring the type for `e2`. What needs to change is that this environment is used *also* when inferring the type of `e1`, to support the case when `x` occurs in `e1`.
 </details>
 <details>
   <summary>Hint</summary>

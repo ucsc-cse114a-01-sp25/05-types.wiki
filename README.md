@@ -539,7 +539,7 @@ Int
 
 There are six cases of `infer` that you'll need to implement: `EInt`, `EBool`, `EVar`, `ELam`, `EApp`, and `ELet`.
 
-These are the typing rules that suffice to pass the test cases. In rules like the one for `EApp`, you do not need to `case` match on the inferred type. Instead, you can create a fresh type variable for `t1` and unify the inferred type of `f` with `t1 -> t2`.
+These are the typing rules that suffice to pass the test cases. In rules like the one for `EApp`, you do not need to `case` match on the inferred type. Instead, you can create a fresh type variable for `t1` and unify the inferred type of `f` with `t1 :=> t2`.
 ```
 -------------------
 G |- EInt n :: TInt
@@ -555,8 +555,8 @@ G |- EVar x :: t
 --------------------------
 G |- ELam x e :: t1 :=> t2
 
-G |- e1 :: t1 -> t2   G |- e2 :: t1
------------------------------------
+G |- e1 :: t1 :=> t2   G |- e2 :: t1
+------------------------------------
 G |- EApp e1 e2 :: t2
 
 G |- e1 :: t1     (x,t1):G |- e2 :: t2

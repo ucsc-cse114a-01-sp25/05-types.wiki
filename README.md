@@ -641,6 +641,29 @@ You'll need to use `instantiate` in just one place: when you look up the type of
 You'll need to use `generalize` in just one place: in the `ELet` case of `infer`, after inferring the type of a `let`-bound variable, you'll want to generalize it *before* putting it into the type environment (so that it can be later instantiated in different ways).  Without generalization, the above example that applies the function `f` to differently-typed arguments in different orders will fail to type-check.
 </details>
 
+<details>
+  <summary>Hint</summary>
+
+These are the modified typing rules:
+```
+(x,t) in G    instantiated t = t'
+---------------------------------
+G |- EVar x :: t'
+
+(x,t1):G |- e1 :: t1   generalized G t1 = t1'  (x,t1'):G |- e2 :: t2
+--------------------------------------------------------------------
+G |- ELet x e1 e2 :: t2
+
+x1', ..., xn' are fresh type variables
+-----------------------------------------------------------------
+instantiated (forall x1 ... xn. t) = t[x1 := x1', ..., xn := xn']
+
+x1, ..., xn are the type variables appearing in t but but not in G
+------------------------------------------------------------------
+generalized G t = forall x1 ... xn. t
+```
+</details>
+
 ### Problem 3(c): Built-in functions (20 points)
 
 Instead of implementing separate type inference for binary operators, conditionals, and lists,

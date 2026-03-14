@@ -632,11 +632,27 @@ Modify your implementation of `infer` to support recursive function definitions.
 <details>
   <summary>Hint</summary>
 
-  Recall how in Assignment 4, to support recursion, when evaluating a `let`-bound expression, we had to extend the environment to include the variable that the expression itself was bound to.  For example, to evaluate an expression like `let f = \n -> if n == 0 then 1 else n * f (n - 1) in f 5`, the subexpression `if n == 0 then 1 else n * f (n - 1)` needed to be evaluated in an extended environment that contained a binding for `f`.
+  Recall how we supported recursion for `let`-expressions in Assignment 4. In the expression `let x = e1 in e2`, we evaluated `e1` in an environment that contained a binding for `x`.
 
-  For type inference, you'll need to do something similar.  In the `ELet x e1 e2` case of `infer`, when inferring the type of `e1`, you'll need to make sure to do so in an extended type environment that has a binding for `x`.  (If you did part 3(a), you're probably already extending the type environment with a binding for `x` and using that extended type environment to infer the type of `e2`, but to support recursive functions, you'll need to *also* use an extended type environment to infer the type of `e1`, because `x` may occur in `e1`!  So you'll actually )
+  You'll need to do something similar for type inference. In the `ELet x e1 e2` case, inferring the type of `e1` needs to be done in a type environment extended with a binding for `x`.
 
-  In particular: we need to be able to deal with a recursive `let`-expression `let x = e1 in e2` where `x` occurs in the body of `e1`. So, just to infer `e1`'s type in the first place, you'll need to create a placeholder type variable and add it to the type environment for `x`, and infer `e1`'s type in that extended environment. But then, after inferring `e1`'s type, you'll need to take what you learned from inferring `e1`'s type and **apply** that knowledge *to the placeholder* -- by which we mean, literally use the `apply` function that you wrote earlier in the assignment.  Then you'll need to unify the inferred type of `e1` with the placeholder.
+  In part 3(a), you already extended the type environment in such a way when inferring the type for `e2`. What needs to change is that this environment is used *also* when inferring the type of `e1`, to support the case when `x` occurs in `e1`.
+</details>
+<details>
+  <summary>Hint</summary>
+
+  *But*, there is a catch! While in Assignment 4 you could use Haskell's native recursive `let` to implement recursion, that relied on lazy evaluation. It only supported the case when the value of the binding's value isn't actively used while creating the binding.
+
+  This time, type inference *will* use the type of the expression while creating the extended environment. Using the same trick will infinite loop.
+
+  The type you use for the binding doesn't need to *literally* be the result of `infer` itself. It just needs to be able to *unify* with the result of `infer`. It's worth reviewing how you made `infer` handle `EApp` expressions.
+</details>
+<details>
+  <summary>Hint</summary>
+
+  Create a fresh type variable as a placeholder for the type of `x`, and use this to create the extended environment when inferring the type of `e1`. Then unify this metavariable with the resulting inferred type. This "closes the loop", while avoiding inference going into an infinite loop.
+
+  The type variable allows the knowledge of the type of `e1` to flow back to where it was needed.
 </details>
 
 ##  Development and Debugging Tips
